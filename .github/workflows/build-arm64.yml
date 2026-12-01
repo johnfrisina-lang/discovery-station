@@ -1,0 +1,44 @@
+name: Build ARM64
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ libsdl2-dev
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Package candidate
+        run: |
+          mkdir -p package
+          cp build/discovery-station package/
+          cp README.md BUILDING.md package/
+          tar -C package -czf discovery-station-linux-arm64-candidate.tar.gz .
+
+      - name: Upload candidate artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: discovery-station-linux-arm64-candidate
+          path: discovery-station-linux-arm64-candidate.tar.gz
+          if-no-files-found: error
+          retention-days: 14
