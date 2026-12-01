@@ -82,8 +82,8 @@ void App::handle_event(const SDL_Event& event) {
         case SDL_CONTROLLER_BUTTON_BACK:
             running_ = false;
             break;
-        case SDL_CONTROLLER_BUTTON_LEFT:
-        case SDL_CONTROLLER_BUTTON_RIGHT:
+        case SDL_CONTROLLER_BUTTON_DPAD_LEFT:
+        case SDL_CONTROLLER_BUTTON_DPAD_RIGHT:
             selected_tab_ = 1 - selected_tab_;
             break;
         default:
