@@ -19,7 +19,7 @@ This repository contains the initial native SDL2 application shell and an automa
 
 ## Build and install
 
-A push to `main` builds an AArch64 candidate and packages it in a KNULLI Ports folder layout, using the same cross-compilation and launcher approach as the KNULLI Game Store project.
+GitHub Actions builds the application on a native AArch64 runner and packages it in a KNULLI Ports folder layout. This uses the same build approach as the current KNULLI Game Store workflow.
 
 Download the ZIP from the completed GitHub Actions run. Extract its contents directly into the SD card's SHARE partition, preserving the folder structure. The expected result is:
 
@@ -32,13 +32,14 @@ SHARE/roms/ports/
 
 Then boot KNULLI, open **Ports**, and select **Discovery Station**. See [packaging/INSTALL.txt](packaging/INSTALL.txt).
 
-This is still a candidate build. A successful cross-compile does not guarantee that every control mapping and display behaviour has been validated on the physical RG35XX H.
+No SSH or ADB setup is required for normal installation and testing.
+
+This is still a candidate build. A successful compile does not guarantee that every control mapping and display behaviour has been validated on the physical RG35XX H.
 
 ## Project layout
 
 - `src/` — SDL2 application.
 - `include/discovery_station/` — application headers.
-- `cmake/` — AArch64 cross-compilation toolchain.
 - `packaging/` — KNULLI launcher and installation notes.
 - `docs/` — architecture and device test notes.
 - `.github/workflows/` — continuous integration build.
