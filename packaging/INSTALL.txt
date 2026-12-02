@@ -11,10 +11,10 @@ DISCOVERY STATION — KNULLI TEST PACKAGE
 
 No SSH or ADB setup is required for installation.
 
-This is an experimental AArch64 candidate. It has been cross-compiled using
-the same build pattern as the KNULLI Game Store project, but display,
-controller mapping, and clean exit still need testing on the physical
-RG35XX H.
+This is an experimental AArch64 candidate. It was built on a native ARM64
+runner using the same KNULLI-oriented build approach as the KNULLI Game Store
+project. Display scaling, controller mapping, and clean exit still need
+testing on the physical RG35XX H.
 
 The package contains application code only. It does not contain games,
 scraped artwork, gamelists, or personal taste data.
