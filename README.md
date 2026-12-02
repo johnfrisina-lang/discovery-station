@@ -1,10 +1,10 @@
 # Discovery Station
 
-A native, offline-first game discovery frontend for KNULLI handhelds, initially targeting the Anbernic RG35XX H (640x480, 4:3).
+A native, offline-first game discovery frontend for KNULLI handhelds, initially targeting the Anbernic RG35XX H (H700, AArch64, 640x480).
 
 ## Current status
 
-This is the initial native application foundation. The first milestone is a controller-driven SDL2 shell with the approved Discover / My Taste information architecture. Online catalogue providers, recommendation learning, download staging, and KNULLI inventory import are planned modules, not yet implemented.
+This repository contains the initial native SDL2 application shell and an automated KNULLI Ports package build. The current UI is an early shell using placeholder art and sample entries. KNULLI inventory import, real media loading, persistent taste learning, online catalogue providers and download staging are planned next milestones.
 
 ## Design principles
 
@@ -17,15 +17,29 @@ This is the initial native application foundation. The first milestone is a cont
 - Personal feedback and taste profile remain local by default.
 - No download begins without explicit user confirmation.
 
-## Build
+## Build and install
 
-See [BUILDING.md](BUILDING.md).
+A push to `main` builds an AArch64 candidate and packages it in a KNULLI Ports folder layout, using the same cross-compilation and launcher approach as the KNULLI Game Store project.
+
+Download the ZIP from the completed GitHub Actions run. Extract its contents directly into the SD card's SHARE partition, preserving the folder structure. The expected result is:
+
+```
+SHARE/roms/ports/
+├── Discovery Station.sh
+└── discovery-station/
+    └── discovery-station
+```
+
+Then boot KNULLI, open **Ports**, and select **Discovery Station**. See [packaging/INSTALL.txt](packaging/INSTALL.txt).
+
+This is still a candidate build. A successful cross-compile does not guarantee that every control mapping and display behaviour has been validated on the physical RG35XX H.
 
 ## Project layout
 
 - `src/` — SDL2 application.
 - `include/discovery_station/` — application headers.
-- `assets/` — application-owned visual assets (currently minimal).
+- `cmake/` — AArch64 cross-compilation toolchain.
+- `packaging/` — KNULLI launcher and installation notes.
 - `docs/` — architecture and device test notes.
 - `.github/workflows/` — continuous integration build.
 
@@ -38,6 +52,6 @@ See [BUILDING.md](BUILDING.md).
 5. Online catalogue and media adapters with cache.
 6. Trusted-source discovery and confirmation-gated download staging.
 
-## Licensing
+## Privacy
 
-The project is currently marked as proprietary while its architecture and third-party data-source choices are being established. Do not redistribute scraped game assets, copyrighted game files, or metadata dumps without checking their licences and rights.
+The full game inventory, game files, scraped artwork and personal taste profile are intended to stay on the SD card. They are not required in this GitHub repository.
