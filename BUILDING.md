@@ -1,36 +1,26 @@
-# Building Discovery Station
+# Building Discovery Station for KNULLI
 
-## Dependencies
+## Local Linux build
 
-- CMake 3.20+
-- C++17 compiler
-- SDL2 development package
-
-On Debian/Ubuntu:
+Requires CMake 3.16+, a C++17 compiler, pkg-config and SDL2 development files.
 
 ```sh
-sudo apt-get install cmake g++ libsdl2-dev
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel
 ```
 
-Run on a desktop:
+## GitHub Actions AArch64 cross-build
 
-```sh
-./build/discovery-station
-```
+Pushing to `main` triggers `.github/workflows/build-arm64.yml`. It uses Ubuntu multiarch packages, the AArch64 GNU compiler and ARM64 SDL2 development files, then creates a ZIP in the KNULLI Ports folder layout.
 
-## ARM64 cross-build
+The build intentionally follows the working toolchain and packaging pattern from the KNULLI Game Store project. It does not require SSH or ADB to install the resulting package.
 
-The GitHub Actions workflow currently compiles an AArch64 Linux binary using the Ubuntu ARM64 runner and SDL2 development package. This is a useful architecture/build smoke test, **not yet a KNULLI-certified binary**.
+## Runtime validation
 
-KNULLI compatibility must be confirmed against the target firmware's runtime ABI, SDL2 version, graphics/audio environment, and packaging/launcher conventions. Do not copy the CI binary to the device and assume it is ready until the device test has passed.
+A successful build verifies the AArch64 executable and creates an installable candidate ZIP. It does not fully emulate the RG35XX H. The first device test should simply be:
 
-## Device deployment checklist
+1. Extract the ZIP into the SD card's SHARE partition.
+2. Boot KNULLI and launch Discovery Station from Ports.
+3. Check display scaling, D-pad movement, face-button mapping and clean exit.
 
-1. Confirm the exact KNULLI release and target runtime libraries.
-2. Build against a matching sysroot/toolchain where required.
-3. Package the executable and launcher in the KNULLI-supported application/ports structure.
-4. Copy to the SD card and verify executable permissions.
-5. Test display mode, controller mapping, audio initialisation, and clean exit.
-6. Verify A/B actions with the device's actual input mapping.
+If it fails to launch, we can add diagnostics to the launcher and use the KNULLI log path before resorting to SSH/ADB. No device shell access is required for the normal install/test cycle.
