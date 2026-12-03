@@ -360,13 +360,13 @@ void App::handle_event(const SDL_Event& e){
         return;
     }
     if(e.type==SDL_JOYBUTTONDOWN&&!controller_&&joystick_&&e.jbutton.which==joystick_instance_id_){
-        // Same physical convention for raw joystick button indices: south/east/
-        // west/north are mapped to the device's B/A/X/Y labels respectively.
+        // The RG35XX H raw SDL button indices are reversed for both face-button pairs
+        // relative to their printed labels, matching the mapping seen via GameController.
         switch(e.jbutton.button){
-        case 0:handle_confirm();break;
-        case 1:handle_back();break;
-        case 2:apply_feedback(2);break;
-        case 3:apply_feedback(3);break;
+        case 0:handle_back();break;       // physical A
+        case 1:handle_confirm();break;    // physical B
+        case 2:apply_feedback(3);break;   // physical Y -> Played
+        case 3:apply_feedback(2);break;   // physical X -> Maybe
         case 6:if(selected_tab_==0)switch_discover_view();else switch_tab();break;
         case 7:running_=false;break;
         default:break;
