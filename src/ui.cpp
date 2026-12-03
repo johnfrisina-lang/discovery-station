@@ -145,8 +145,8 @@ void draw_discover(SDL_Renderer* renderer, int selected_card, const std::array<i
         }
     }
 
-    draw_text_stub(renderer, 24, 423, "A: INTERESTED   X: MAYBE   Y: PLAYED", 1, cyan);
-    draw_text_stub(renderer, 24, 438, "RATING AND FEEDBACK WILL BE STORED LOCALLY", 1, muted);
+    draw_text_stub(renderer, 24, 423, "B: INTERESTED   X: MAYBE   Y: PLAYED   A: DISLIKE", 1, cyan);
+    draw_text_stub(renderer, 24, 438, "L/R: TABS   SELECT: QUIT   FEEDBACK SAVED LOCALLY", 1, muted);
 }
 
 void draw_my_taste(SDL_Renderer* renderer, int selected_taste, const std::array<int, 5>& values) {
