@@ -2,6 +2,7 @@
 #include "tinyxml2.h"
 #include <algorithm>
 #include <cstdlib>
+#include <cctype>
 #include <filesystem>
 #include <string>
 #include <system_error>

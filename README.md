@@ -2,26 +2,36 @@
 
 A native, offline-first game discovery frontend for KNULLI handhelds, initially targeting the Anbernic RG35XX H (H700, AArch64, 640x480).
 
-## Local game and media integration
+## Current build
 
-The app reads EmulationStation/KNULLI `gamelist.xml` files from `/userdata/roms/<system>/gamelist.xml`. It resolves relative `image` and `thumbnail` media paths against each platform folder and displays the scraped still images on game cards. Only currently visible card images are decoded and held in memory.
+The app reads KNULLI/EmulationStation `gamelist.xml` files from `/userdata/roms/<system>/gamelist.xml`, resolves their local image and thumbnail paths, and displays scraped still artwork from the SD card.
 
-The current Discover screen is a view of games listed as installed in your local KNULLI gamelists. It is not yet the online catalogue of unowned games. Video preview playback and the online recommendation catalogue are separate later milestones.
+Discover contains two views:
+- **For You** ranks local titles by a recommendation score, with matching reasons shown on each card.
+- **Browse A–Z** is a compact vertical alphabetical index. Selecting a title opens the horizontal card strip.
 
-## Design principles
+The recommendation score uses five editable weights (Adventure, Story/Narrative, Puzzle/Mystery, Sci-Fi/Speculative, Classic/Retro), metadata genre/description/name, scraper rating, and the user's local feedback. Enjoyed/Disliked feedback adjusts inferred category weights for other games; Interested/Maybe add smaller positive signals; Played/Enjoyed/Disliked titles are not repeated as fresh recommendations.
 
-- Native SDL2 application, no browser runtime.
-- 640x480 logical canvas, 4:3 layout, D-pad-first navigation.
-- Black base with neon cyan, magenta, purple, yellow and green accents.
-- Two primary areas: **Discover** and **My Taste**.
-- Reuse scraped local metadata and media; do not upload game inventory or assets to GitHub.
-- Offline browsing and local taste data remain available without a network connection.
-- Personal feedback and taste profile remain local by default.
-- No download begins without explicit user confirmation.
+**Scope note:** the current recommendation candidate pool is the games installed in the local KNULLI gamelists. Online discovery of unowned titles, online metadata refresh, and video playback are not yet implemented.
+
+## Controls
+
+The face-button SDL mapping is adjusted for the RG35XX H/KNULLI physical labels:
+- D-pad: navigate.
+- **B:** confirm / interested / expand selected A–Z entry; reset selected taste weight on My Taste.
+- **A:** back; on For You it records Disliked.
+- **X:** Maybe.
+- **Y:** Played.
+- **L2:** Enjoyed.
+- **L1 / R1:** My Taste / Discover.
+- **Start:** switch For You / Browse A–Z.
+- **Select:** quit.
+
+On My Taste, Up from the first slider returns to Discover. Left/Right adjusts the selected preference and the For You ranking is recalculated immediately.
 
 ## Build and install
 
-GitHub Actions builds on a native AArch64 runner and packages the app in KNULLI Ports layout. Download the ZIP from a completed Actions run and extract it into the SD card's SHARE partition, preserving the folders. Launch **Ports → Discovery Station**.
+GitHub Actions builds on a native AArch64 runner and packages the application in KNULLI Ports layout. Download the ZIP from a completed Actions run and extract it into the SD card's SHARE partition, preserving the folders. Launch **Ports → Discovery Station**.
 
 ## Privacy
 
