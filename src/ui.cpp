@@ -3,6 +3,8 @@
 #include <array>
 #include <cctype>
 #include <cstdint>
+#include <string>
+#include <algorithm>
 
 namespace discovery_station::ui {
 namespace {
@@ -101,7 +103,7 @@ void draw_text_stub(SDL_Renderer* renderer, int x, int y, const char* text, int 
     }
 }
 
-void draw_discover(SDL_Renderer* renderer, int selected_card) {
+void draw_discover(SDL_Renderer* renderer, int selected_card, const std::array<int, 3>& feedback) {
     const SDL_Color cyan{0, 235, 255, 255};
     const SDL_Color magenta{255, 40, 190, 255};
     const SDL_Color purple{130, 70, 255, 255};
@@ -135,14 +137,19 @@ void draw_discover(SDL_Renderer* renderer, int selected_card) {
         }
         draw_text_stub(renderer, x + 10, 310, names[i], 2, SDL_Color{240, 240, 255, 255});
         draw_text_stub(renderer, x + 10, 336, genres[i], 1, muted);
-        draw_text_stub(renderer, x + 10, 370, "UNOWNED  /  DETAILS >", 1, yellow);
+        const char* status[] = {"NOT RATED", "INTERESTED", "MAYBE", "PLAYED", "ENJOYED", "DISLIKED"};
+        const int state = std::clamp(feedback[static_cast<std::size_t>(i)], 0, 5);
+        draw_text_stub(renderer, x + 10, 370, status[state], 1, state == 0 ? yellow : cyan);
+        if (i == selected_card) {
+            outline(renderer, SDL_Rect{x + 5, 302, 178, 78}, yellow);
+        }
     }
 
     draw_text_stub(renderer, 24, 423, "A: INTERESTED   X: MAYBE   Y: PLAYED", 1, cyan);
     draw_text_stub(renderer, 24, 438, "RATING AND FEEDBACK WILL BE STORED LOCALLY", 1, muted);
 }
 
-void draw_my_taste(SDL_Renderer* renderer) {
+void draw_my_taste(SDL_Renderer* renderer, int selected_taste, const std::array<int, 5>& values) {
     const SDL_Color cyan{0, 235, 255, 255};
     const SDL_Color magenta{255, 40, 190, 255};
     const SDL_Color purple{130, 70, 255, 255};
@@ -161,17 +168,18 @@ void draw_my_taste(SDL_Renderer* renderer) {
     draw_text_stub(renderer, 24, 280, "SCI-FI / SPECULATIVE", 1, green);
     draw_text_stub(renderer, 24, 325, "CLASSIC / RETRO", 1, yellow);
 
-    const int values[] = {78, 64, 52, 82, 70};
     const SDL_Color colours[] = {cyan, magenta, purple, green, yellow};
+    const int starts[] = {142, 187, 232, 277, 322};
     for (int i = 0; i < 5; ++i) {
-        SDL_Rect track{220, 142 + i * 45, 330, 12};
+        draw_text_stub(renderer, 580, starts[i], (std::to_string(values[static_cast<std::size_t>(i)]) + "%").c_str(), 1, colours[i]);
+        SDL_Rect track{220, starts[i] - 3, 330, 16};
         fill(renderer, track, SDL_Color{35, 35, 55, 255});
-        fill(renderer, SDL_Rect{220, 142 + i * 45, values[i] * 3, 12}, colours[i]);
-        outline(renderer, track, SDL_Color{85, 90, 120, 255});
+        fill(renderer, SDL_Rect{220, starts[i] - 3, values[static_cast<std::size_t>(i)] * 3, 16}, colours[i]);
+        outline(renderer, track, i == selected_taste ? yellow : SDL_Color{85, 90, 120, 255});
     }
-    draw_text_stub(renderer, 24, 388, "PROFILE IS A LOCAL STARTING POINT - EDITABLE IN NEXT PASS", 1,
+    draw_text_stub(renderer, 24, 388, "LEFT/RIGHT ADJUSTS THE SELECTED WEIGHT", 1,
                    SDL_Color{145, 150, 175, 255});
-    draw_text_stub(renderer, 24, 414, "LIKED / DISLIKED FEEDBACK WILL REFINE THESE WEIGHTS", 1, cyan);
+    draw_text_stub(renderer, 24, 414, "B RESETS SELECTED WEIGHT TO 50%", 1, cyan);
 }
 
 } // namespace discovery_station::ui
