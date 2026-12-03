@@ -1,7 +1,71 @@
 #include "discovery_station/ui.hpp"
 
+#include <array>
+#include <cctype>
+#include <cstdint>
+
 namespace discovery_station::ui {
 namespace {
+
+using Glyph = std::array<std::uint8_t, 7>;
+
+// Compact 4x7 pixel font. The left-most pixel is bit 3 of each row.
+// Keeping the font in the executable avoids SDL_ttf or external font files
+// on the handheld.
+Glyph glyph_for(char input) {
+    const char c = static_cast<char>(std::toupper(static_cast<unsigned char>(input)));
+    switch (c) {
+    case 'A': return {0b0110,0b1001,0b1001,0b1111,0b1001,0b1001,0b1001};
+    case 'B': return {0b1110,0b1001,0b1001,0b1110,0b1001,0b1001,0b1110};
+    case 'C': return {0b0111,0b1000,0b1000,0b1000,0b1000,0b1000,0b0111};
+    case 'D': return {0b1110,0b1001,0b1001,0b1001,0b1001,0b1001,0b1110};
+    case 'E': return {0b1111,0b1000,0b1000,0b1110,0b1000,0b1000,0b1111};
+    case 'F': return {0b1111,0b1000,0b1000,0b1110,0b1000,0b1000,0b1000};
+    case 'G': return {0b0111,0b1000,0b1000,0b1011,0b1001,0b1001,0b0111};
+    case 'H': return {0b1001,0b1001,0b1001,0b1111,0b1001,0b1001,0b1001};
+    case 'I': return {0b1111,0b0110,0b0110,0b0110,0b0110,0b0110,0b1111};
+    case 'J': return {0b0011,0b0001,0b0001,0b0001,0b1001,0b1001,0b0110};
+    case 'K': return {0b1001,0b1010,0b1100,0b1100,0b1010,0b1010,0b1001};
+    case 'L': return {0b1000,0b1000,0b1000,0b1000,0b1000,0b1000,0b1111};
+    case 'M': return {0b1001,0b1111,0b1111,0b1001,0b1001,0b1001,0b1001};
+    case 'N': return {0b1001,0b1101,0b1101,0b1011,0b1011,0b1011,0b1001};
+    case 'O': return {0b0110,0b1001,0b1001,0b1001,0b1001,0b1001,0b0110};
+    case 'P': return {0b1110,0b1001,0b1001,0b1110,0b1000,0b1000,0b1000};
+    case 'Q': return {0b0110,0b1001,0b1001,0b1001,0b1011,0b1010,0b0101};
+    case 'R': return {0b1110,0b1001,0b1001,0b1110,0b1010,0b1001,0b1001};
+    case 'S': return {0b0111,0b1000,0b1000,0b0110,0b0001,0b0001,0b1110};
+    case 'T': return {0b1111,0b0110,0b0110,0b0110,0b0110,0b0110,0b0110};
+    case 'U': return {0b1001,0b1001,0b1001,0b1001,0b1001,0b1001,0b0110};
+    case 'V': return {0b1001,0b1001,0b1001,0b1001,0b1001,0b0110,0b0110};
+    case 'W': return {0b1001,0b1001,0b1001,0b1111,0b1111,0b1111,0b1001};
+    case 'X': return {0b1001,0b1001,0b0110,0b0110,0b0110,0b1001,0b1001};
+    case 'Y': return {0b1001,0b1001,0b0110,0b0110,0b0110,0b0110,0b0110};
+    case 'Z': return {0b1111,0b0001,0b0010,0b0110,0b1000,0b1000,0b1111};
+    case '0': return {0b0110,0b1001,0b1011,0b1101,0b1001,0b1001,0b0110};
+    case '1': return {0b0010,0b0110,0b0010,0b0010,0b0010,0b0010,0b0111};
+    case '2': return {0b1110,0b0001,0b0001,0b0110,0b1000,0b1000,0b1111};
+    case '3': return {0b1110,0b0001,0b0001,0b0110,0b0001,0b0001,0b1110};
+    case '4': return {0b1001,0b1001,0b1001,0b1111,0b0001,0b0001,0b0001};
+    case '5': return {0b1111,0b1000,0b1000,0b1110,0b0001,0b0001,0b1110};
+    case '6': return {0b0111,0b1000,0b1000,0b1110,0b1001,0b1001,0b0110};
+    case '7': return {0b1111,0b0001,0b0010,0b0010,0b0100,0b0100,0b0100};
+    case '8': return {0b0110,0b1001,0b1001,0b0110,0b1001,0b1001,0b0110};
+    case '9': return {0b0110,0b1001,0b1001,0b0111,0b0001,0b0001,0b1110};
+    case ':': return {0b0000,0b0110,0b0110,0b0000,0b0110,0b0110,0b0000};
+    case '.': return {0b0000,0b0000,0b0000,0b0000,0b0000,0b0110,0b0110};
+    case ',': return {0b0000,0b0000,0b0000,0b0000,0b0110,0b0110,0b0100};
+    case '-': return {0b0000,0b0000,0b0000,0b1111,0b0000,0b0000,0b0000};
+    case '/': return {0b0001,0b0001,0b0010,0b0010,0b0100,0b1000,0b1000};
+    case '>': return {0b1000,0b0100,0b0010,0b0001,0b0010,0b0100,0b1000};
+    case '<': return {0b0001,0b0010,0b0100,0b1000,0b0100,0b0010,0b0001};
+    case '?': return {0b1110,0b0001,0b0001,0b0110,0b0100,0b0000,0b0100};
+    case '!': return {0b0110,0b0110,0b0110,0b0110,0b0110,0b0000,0b0110};
+    case '+': return {0b0000,0b0010,0b0010,0b1111,0b0010,0b0010,0b0000};
+    case '_': return {0b0000,0b0000,0b0000,0b0000,0b0000,0b0000,0b1111};
+    case ' ': return {0,0,0,0,0,0,0};
+    default:  return {0b1111,0b1001,0b0010,0b0100,0b0010,0b1001,0b1111};
+    }
+}
 
 void fill(SDL_Renderer* renderer, SDL_Rect rect, SDL_Color colour) {
     SDL_SetRenderDrawColor(renderer, colour.r, colour.g, colour.b, colour.a);
@@ -15,19 +79,25 @@ void outline(SDL_Renderer* renderer, SDL_Rect rect, SDL_Color colour) {
 
 } // namespace
 
-// Placeholder block glyphs keep the initial shell dependency-light. A bitmap font and
-// proper pixel-art panels will replace these in the next UI pass.
+// Draw crisp, scaled 4x7 bitmap glyphs. No external font library or assets needed.
 void draw_text_stub(SDL_Renderer* renderer, int x, int y, const char* text, int scale,
                     SDL_Color colour) {
-    if (!text) return;
+    if (!text || scale < 1) return;
+
     SDL_SetRenderDrawColor(renderer, colour.r, colour.g, colour.b, colour.a);
     int cursor = x;
     for (const char* p = text; *p; ++p) {
-        if (*p != ' ') {
-            SDL_Rect glyph{cursor, y, 4 * scale, 6 * scale};
-            SDL_RenderDrawRect(renderer, &glyph);
+        const Glyph glyph = glyph_for(*p);
+        for (int row = 0; row < 7; ++row) {
+            for (int column = 0; column < 4; ++column) {
+                const auto mask = static_cast<std::uint8_t>(1u << (3 - column));
+                if ((glyph[static_cast<std::size_t>(row)] & mask) != 0) {
+                    SDL_Rect pixel{cursor + column * scale, y + row * scale, scale, scale};
+                    SDL_RenderFillRect(renderer, &pixel);
+                }
+            }
         }
-        cursor += 6 * scale;
+        cursor += 5 * scale;
     }
 }
 
