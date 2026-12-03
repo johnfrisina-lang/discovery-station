@@ -3,6 +3,8 @@
 #include <array>
 #include <cctype>
 #include <cstdint>
+#include <algorithm>
+#include <string>
 #include <string>
 #include <algorithm>
 
@@ -103,83 +105,121 @@ void draw_text_stub(SDL_Renderer* renderer, int x, int y, const char* text, int 
     }
 }
 
-void draw_discover(SDL_Renderer* renderer, int selected_card, const std::array<int, 3>& feedback) {
-    const SDL_Color cyan{0, 235, 255, 255};
-    const SDL_Color magenta{255, 40, 190, 255};
-    const SDL_Color purple{130, 70, 255, 255};
-    const SDL_Color yellow{255, 220, 40, 255};
-    const SDL_Color muted{120, 125, 155, 255};
-
-    fill(renderer, SDL_Rect{14, 12, 612, 34}, SDL_Color{18, 18, 34, 255});
-    draw_text_stub(renderer, 26, 24, "DISCOVERY STATION", 2, cyan);
-    draw_text_stub(renderer, 26, 62, "DISCOVER", 2, cyan);
-    draw_text_stub(renderer, 150, 62, "MY TASTE", 2, muted);
-    fill(renderer, SDL_Rect{20, 88, 78, 3}, cyan);
-
-    draw_text_stub(renderer, 24, 108, "PICKS FOR YOU", 2, yellow);
-    const SDL_Color borders[3] = {cyan, magenta, purple};
-    const char* names[3] = {"ANALOG DREAMS", "THE LAST SIGNAL", "NEON DUNGEON"};
-    const char* genres[3] = {"ADVENTURE / STORY", "PUZZLE / SCI-FI", "ACTION / ARCADE"};
-    for (int i = 0; i < 3; ++i) {
-        const int x = 20 + i * 204;
-        SDL_Rect card{x, 138, 188, 266};
-        fill(renderer, card, SDL_Color{17, 18, 32, 255});
-        outline(renderer, SDL_Rect{x - 1, 137, 190, 268},
-                i == selected_card ? yellow : borders[i]);
-        fill(renderer, SDL_Rect{x + 9, 147, 170, 150},
-             SDL_Color{static_cast<Uint8>(22 + i * 12),
-                       static_cast<Uint8>(12 + i * 4),
-                       static_cast<Uint8>(42 + i * 14), 255});
-        // Abstract pixel-art motif pending real KNULLI scrape media integration.
-        for (int p = 0; p < 5; ++p) {
-            fill(renderer, SDL_Rect{x + 22 + p * 27, 175 + (p % 2) * 20, 16, 16},
-                 borders[i]);
-        }
-        draw_text_stub(renderer, x + 10, 310, names[i], 2, SDL_Color{240, 240, 255, 255});
-        draw_text_stub(renderer, x + 10, 336, genres[i], 1, muted);
-        const char* status[] = {"NOT RATED", "INTERESTED", "MAYBE", "PLAYED", "ENJOYED", "DISLIKED"};
-        const int state = std::clamp(feedback[static_cast<std::size_t>(i)], 0, 5);
-        draw_text_stub(renderer, x + 10, 370, status[state], 1, state == 0 ? yellow : cyan);
-        if (i == selected_card) {
-            outline(renderer, SDL_Rect{x + 5, 302, 178, 78}, yellow);
-        }
-    }
-
-    draw_text_stub(renderer, 24, 423, "B: INTERESTED   X: MAYBE   Y: PLAYED   A: DISLIKE", 1, cyan);
-    draw_text_stub(renderer, 24, 438, "L/R: TABS   SELECT: QUIT   FEEDBACK SAVED LOCALLY", 1, muted);
+namespace {
+void draw_texture_contain(SDL_Renderer* renderer, SDL_Texture* texture, const SDL_Rect& target) {
+    if (!texture) return;
+    int w=0,h=0;
+    if (SDL_QueryTexture(texture,nullptr,nullptr,&w,&h)!=0 || w<=0 || h<=0) return;
+    const float scale=std::min(static_cast<float>(target.w)/w,static_cast<float>(target.h)/h);
+    const int dw=std::max(1,static_cast<int>(w*scale));
+    const int dh=std::max(1,static_cast<int>(h*scale));
+    SDL_Rect dst{target.x+(target.w-dw)/2,target.y+(target.h-dh)/2,dw,dh};
+    SDL_RenderCopy(renderer,texture,nullptr,&dst);
 }
-
-void draw_my_taste(SDL_Renderer* renderer, int selected_taste, const std::array<int, 5>& values) {
-    const SDL_Color cyan{0, 235, 255, 255};
-    const SDL_Color magenta{255, 40, 190, 255};
-    const SDL_Color purple{130, 70, 255, 255};
-    const SDL_Color yellow{255, 220, 40, 255};
-    const SDL_Color green{80, 255, 140, 255};
-
-    fill(renderer, SDL_Rect{14, 12, 612, 34}, SDL_Color{18, 18, 34, 255});
-    draw_text_stub(renderer, 26, 24, "DISCOVERY STATION", 2, cyan);
-    draw_text_stub(renderer, 26, 62, "DISCOVER", 2, SDL_Color{120, 125, 155, 255});
-    draw_text_stub(renderer, 150, 62, "MY TASTE", 2, cyan);
-    fill(renderer, SDL_Rect{146, 88, 90, 3}, cyan);
-    draw_text_stub(renderer, 24, 112, "YOUR TASTE PROFILE", 2, yellow);
-    draw_text_stub(renderer, 24, 145, "ADVENTURE", 1, cyan);
-    draw_text_stub(renderer, 24, 190, "STORY / NARRATIVE", 1, magenta);
-    draw_text_stub(renderer, 24, 235, "PUZZLE / MYSTERY", 1, purple);
-    draw_text_stub(renderer, 24, 280, "SCI-FI / SPECULATIVE", 1, green);
-    draw_text_stub(renderer, 24, 325, "CLASSIC / RETRO", 1, yellow);
-
-    const SDL_Color colours[] = {cyan, magenta, purple, green, yellow};
-    const int starts[] = {142, 187, 232, 277, 322};
-    for (int i = 0; i < 5; ++i) {
-        draw_text_stub(renderer, 580, starts[i], (std::to_string(values[static_cast<std::size_t>(i)]) + "%").c_str(), 1, colours[i]);
-        SDL_Rect track{220, starts[i] - 3, 330, 16};
-        fill(renderer, track, SDL_Color{35, 35, 55, 255});
-        fill(renderer, SDL_Rect{220, starts[i] - 3, values[static_cast<std::size_t>(i)] * 3, 16}, colours[i]);
-        outline(renderer, track, i == selected_taste ? yellow : SDL_Color{85, 90, 120, 255});
-    }
-    draw_text_stub(renderer, 24, 388, "LEFT/RIGHT ADJUSTS THE SELECTED WEIGHT", 1,
-                   SDL_Color{145, 150, 175, 255});
-    draw_text_stub(renderer, 24, 414, "B RESETS SELECTED WEIGHT TO 50%", 1, cyan);
+std::string clipped(const std::string& s,std::size_t n){
+    if(s.size()<=n) return s;
+    if(n<=3) return s.substr(0,n);
+    return s.substr(0,n-3)+"...";
 }
+const char* feedback_label(int value){
+    switch(value){
+    case 1:return "INTERESTED";
+    case 2:return "MAYBE";
+    case 3:return "PLAYED";
+    case 4:return "ENJOYED";
+    case 5:return "DISLIKED";
+    default:return "NOT RATED";
+    }
+}
+} // namespace
 
+void draw_discover(SDL_Renderer* renderer,const std::vector<LocalGame>& games,
+                   std::size_t selected_game,std::size_t first_visible,
+                   const std::array<SDL_Texture*,3>& screenshots,
+                   const std::array<SDL_Texture*,3>& thumbnails,
+                   const std::map<std::string,int>& feedback){
+    const SDL_Color cyan{0,235,255,255}, magenta{255,40,190,255};
+    const SDL_Color purple{130,70,255,255}, yellow{255,220,40,255};
+    const SDL_Color muted{145,150,175,255};
+    fill(renderer,SDL_Rect{14,12,612,34},SDL_Color{18,18,34,255});
+    draw_text_stub(renderer,26,24,"DISCOVERY STATION",2,cyan);
+    draw_text_stub(renderer,26,62,"DISCOVER",2,cyan);
+    draw_text_stub(renderer,150,62,"MY TASTE",2,muted);
+    fill(renderer,SDL_Rect{20,88,78,3},cyan);
+    draw_text_stub(renderer,24,108,"YOUR SCRAPED GAMES",2,yellow);
+    const std::string count=std::to_string(games.size())+" GAMES";
+    draw_text_stub(renderer,500,112,count.c_str(),1,cyan);
+    if(games.empty()){
+        fill(renderer,SDL_Rect{20,145,600,245},SDL_Color{17,18,32,255});
+        outline(renderer,SDL_Rect{20,145,600,245},magenta);
+        draw_text_stub(renderer,42,184,"NO LOCAL GAMELIST ENTRIES FOUND",2,SDL_Color{240,240,255,255});
+        draw_text_stub(renderer,42,224,"EXPECTED: /USERDATA/ROMS/<SYSTEM>/GAMELIST.XML",1,cyan);
+        draw_text_stub(renderer,42,254,"CHECK YOUR KNULLI SCRAPE ON THE SD CARD",1,muted);
+        draw_text_stub(renderer,42,284,"ROM PATH OVERRIDE: DISCOVERY_STATION_ROMS",1,muted);
+    }else{
+        const SDL_Color borders[3]={cyan,magenta,purple};
+        for(int slot=0;slot<3;++slot){
+            const std::size_t index=first_visible+static_cast<std::size_t>(slot);
+            if(index>=games.size()) break;
+            const LocalGame& game=games[index];
+            const int x=20+slot*204;
+            const bool selected=index==selected_game;
+            fill(renderer,SDL_Rect{x,138,188,266},SDL_Color{17,18,32,255});
+            outline(renderer,SDL_Rect{x-1,137,190,268},selected?yellow:borders[slot]);
+            fill(renderer,SDL_Rect{x+9,147,170,150},SDL_Color{22,24,48,255});
+            SDL_Texture* shot=screenshots[static_cast<std::size_t>(slot)];
+            if(shot) draw_texture_contain(renderer,shot,SDL_Rect{x+12,150,164,144});
+            else draw_text_stub(renderer,x+18,206,"NO SCRAPE ART",1,muted);
+            SDL_Texture* thumb=thumbnails[static_cast<std::size_t>(slot)];
+            if(thumb){
+                fill(renderer,SDL_Rect{x+129,214,49,79},SDL_Color{4,5,12,255});
+                draw_texture_contain(renderer,thumb,SDL_Rect{x+132,217,43,73});
+                outline(renderer,SDL_Rect{x+129,214,49,79},cyan);
+            }
+            const std::string title=clipped(game.name,17);
+            const std::string genre=clipped(game.genre.empty()?game.system:game.genre,22);
+            const std::string system=clipped(game.system,20);
+            draw_text_stub(renderer,x+10,310,title.c_str(),2,SDL_Color{240,240,255,255});
+            draw_text_stub(renderer,x+10,336,genre.c_str(),1,muted);
+            draw_text_stub(renderer,x+10,353,system.c_str(),1,cyan);
+            const auto found=feedback.find(local_game_key(game));
+            const int value=found==feedback.end()?0:found->second;
+            draw_text_stub(renderer,x+10,378,feedback_label(value),1,
+                           value==0?yellow:SDL_Color{80,255,140,255});
+            if(selected) outline(renderer,SDL_Rect{x+5,302,178,91},yellow);
+        }
+        const std::string position=std::to_string(selected_game+1)+"/"+std::to_string(games.size());
+        draw_text_stub(renderer,560,425,position.c_str(),1,cyan);
+    }
+    draw_text_stub(renderer,24,423,"B: INTERESTED  X: MAYBE  Y: PLAYED  A: DISLIKE",1,cyan);
+    draw_text_stub(renderer,24,438,"IMAGES FROM YOUR LOCAL KNULLI SCRAPE",1,muted);
+}
+void draw_my_taste(SDL_Renderer* renderer,int selected_taste,const std::array<int,5>& values){
+    const SDL_Color cyan{0,235,255,255},magenta{255,40,190,255};
+    const SDL_Color purple{130,70,255,255},yellow{255,220,40,255},green{80,255,140,255};
+    const SDL_Color muted{145,150,175,255};
+    fill(renderer,SDL_Rect{14,12,612,34},SDL_Color{18,18,34,255});
+    draw_text_stub(renderer,26,24,"DISCOVERY STATION",2,cyan);
+    draw_text_stub(renderer,26,62,"DISCOVER",2,SDL_Color{120,125,155,255});
+    draw_text_stub(renderer,150,62,"MY TASTE",2,cyan);
+    fill(renderer,SDL_Rect{146,88,90,3},cyan);
+    draw_text_stub(renderer,24,112,"YOUR TASTE PROFILE",2,yellow);
+    draw_text_stub(renderer,24,145,"ADVENTURE",1,cyan);
+    draw_text_stub(renderer,24,190,"STORY / NARRATIVE",1,magenta);
+    draw_text_stub(renderer,24,235,"PUZZLE / MYSTERY",1,purple);
+    draw_text_stub(renderer,24,280,"SCI-FI / SPECULATIVE",1,green);
+    draw_text_stub(renderer,24,325,"CLASSIC / RETRO",1,yellow);
+    const SDL_Color colours[]={cyan,magenta,purple,green,yellow};
+    const int starts[]={142,187,232,277,322};
+    for(int i=0;i<5;++i){
+        const std::string val=std::to_string(values[static_cast<std::size_t>(i)])+"%";
+        draw_text_stub(renderer,580,starts[i],val.c_str(),1,colours[i]);
+        SDL_Rect track{220,starts[i]-3,330,16};
+        fill(renderer,track,SDL_Color{35,35,55,255});
+        fill(renderer,SDL_Rect{220,starts[i]-3,values[static_cast<std::size_t>(i)]*3,16},colours[i]);
+        outline(renderer,track,i==selected_taste?yellow:SDL_Color{85,90,120,255});
+    }
+    draw_text_stub(renderer,24,388,"LEFT/RIGHT ADJUSTS THE SELECTED WEIGHT",1,muted);
+    draw_text_stub(renderer,24,414,"B RESETS SELECTED WEIGHT TO 50%",1,cyan);
+}
 } // namespace discovery_station::ui

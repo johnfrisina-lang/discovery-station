@@ -2,57 +2,27 @@
 
 A native, offline-first game discovery frontend for KNULLI handhelds, initially targeting the Anbernic RG35XX H (H700, AArch64, 640x480).
 
-## Current status
+## Local game and media integration
 
-This repository contains the initial native SDL2 application shell and an automated KNULLI Ports package build. The current UI is an early shell using placeholder art and sample entries. KNULLI inventory import, real media loading, persistent taste learning, online catalogue providers and download staging are planned next milestones.
+The app reads EmulationStation/KNULLI `gamelist.xml` files from `/userdata/roms/<system>/gamelist.xml`. It resolves relative `image` and `thumbnail` media paths against each platform folder and displays the scraped still images on game cards. Only currently visible card images are decoded and held in memory.
+
+The current Discover screen is a view of games listed as installed in your local KNULLI gamelists. It is not yet the online catalogue of unowned games. Video preview playback and the online recommendation catalogue are separate later milestones.
 
 ## Design principles
 
-- Native SDL2 application; no browser runtime.
+- Native SDL2 application, no browser runtime.
 - 640x480 logical canvas, 4:3 layout, D-pad-first navigation.
-- Black base with neon cyan, magenta, purple, yellow, and green accents.
-- Only two primary areas: **Discover** and **My Taste**.
-- Reuse KNULLI's existing scraped metadata and local media wherever possible.
-- Offline browsing and local taste data remain usable without a network connection.
+- Black base with neon cyan, magenta, purple, yellow and green accents.
+- Two primary areas: **Discover** and **My Taste**.
+- Reuse scraped local metadata and media; do not upload game inventory or assets to GitHub.
+- Offline browsing and local taste data remain available without a network connection.
 - Personal feedback and taste profile remain local by default.
 - No download begins without explicit user confirmation.
 
 ## Build and install
 
-GitHub Actions builds the application on a native AArch64 runner and packages it in a KNULLI Ports folder layout. This uses the same build approach as the current KNULLI Game Store workflow.
-
-Download the ZIP from the completed GitHub Actions run. Extract its contents directly into the SD card's SHARE partition, preserving the folder structure. The expected result is:
-
-```
-SHARE/roms/ports/
-├── Discovery Station.sh
-└── discovery-station/
-    └── discovery-station
-```
-
-Then boot KNULLI, open **Ports**, and select **Discovery Station**. See [packaging/INSTALL.txt](packaging/INSTALL.txt).
-
-No SSH or ADB setup is required for normal installation and testing.
-
-This is still a candidate build. A successful compile does not guarantee that every control mapping and display behaviour has been validated on the physical RG35XX H.
-
-## Project layout
-
-- `src/` — SDL2 application.
-- `include/discovery_station/` — application headers.
-- `packaging/` — KNULLI launcher and installation notes.
-- `docs/` — architecture and device test notes.
-- `.github/workflows/` — continuous integration build.
-
-## Roadmap
-
-1. Native UI shell and controller navigation.
-2. KNULLI gamelist / local inventory reader and media resolver.
-3. Local persistent feedback and editable taste weights.
-4. Recommendation scoring using local metadata.
-5. Online catalogue and media adapters with cache.
-6. Trusted-source discovery and confirmation-gated download staging.
+GitHub Actions builds on a native AArch64 runner and packages the app in KNULLI Ports layout. Download the ZIP from a completed Actions run and extract it into the SD card's SHARE partition, preserving the folders. Launch **Ports → Discovery Station**.
 
 ## Privacy
 
-The full game inventory, game files, scraped artwork and personal taste profile are intended to stay on the SD card. They are not required in this GitHub repository.
+The full game inventory, game files, scraped artwork and personal taste profile stay on the SD card. They are not required in this GitHub repository.
